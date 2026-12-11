@@ -232,13 +232,61 @@ form.addEventListener('input',update);form.addEventListener('change',update);upd
 const avg=m=>{const v=Object.values(m||{});return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
 const toText=o=>S.map(s=>`## ${s.t}\n`+s.f.map(x=>{const v=o[x.k];const t=x.ty==='scale'?Object.entries(v||{}).map(([k,n])=>`${k}: ${LV[n]}`).join('; '):[].concat(v??'').join(', ');return `${x.l}: ${t||'—'}`}).join('\n')).join('\n\n');
 const out=$('out');
-// Una columna por pregunta; cada herramienta de las escalas va en su propia columna.
+const fmtList=v=>[].concat(v??'').filter(Boolean).join(', ');
+// Versión completa en texto (respaldo si no se puede generar el PDF).
 const toFields=o=>{const r=[];
   for(const s of S)for(const x of s.f){const v=o[x.k];
     if(x.ty==='scale')x.o.forEach(it=>r.push([`${s.t}: ${it}`,v[it]!=null?LV[v[it]]:'']));
-    else r.push([x.l,[].concat(v??'').join(', ')]);}
-  Object.entries(SCORE).forEach(([k,l])=>r.splice(2+Object.keys(SCORE).indexOf(k),0,[`Puntaje ${l} (0-4)`,Object.keys(o[k]).length?avg(o[k]).toFixed(1):'']));
+    else r.push([x.l,fmtList(v)]);}
   return r;};
+const dots=n=>'●'.repeat(Math.round(n))+'○'.repeat(4-Math.round(n));
+// Resumen corto y ordenado para el cuerpo del correo.
+const summary=(o,pdf)=>{const r={
+  'Nombre':o.nombre,'Correo':o.email,'WhatsApp':o.whatsapp,'Ciudad':o.ciudad,'Universidad y carrera':o.estudios,
+  'Situación académica':o.nivelEst,'Disponibilidad':[o.horas&&o.horas+' h/semana',o.modalidad,fmtList(o.horario)].filter(Boolean).join(' · '),
+  'Área principal':o.areaPrincipal,'Nivel de inglés':o.inglesNivel};
+  for(const [k,l] of Object.entries(SCORE)){const n=avg(o[k]);r[`Nivel ${l}`]=Object.keys(o[k]).length?`${dots(n)}  ${n.toFixed(1)} / 4`:'Sin marcar';}
+  if(o.portafolio)r['Portafolio']=o.portafolio;if(o.redes)r['Redes']=o.redes;
+  r['Perfil completo']=pdf?'Ver la ficha en PDF adjunta 📎':'Ver detalle abajo';
+  for(const k in r)r[k]=r[k]||'—';return r;};
+
+// Ficha PDF con la marca Travelisimo.
+const C={blue:'#004CAC',navy:'#00347A',sky:'#1383FA',orange:'#F39719',ink:'#0B1A3A',mut:'#5F717F',line:'#E3E8EF',soft:'#F2F5F9'};
+const chip=t=>`<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:#E3EEFF;color:${C.blue};font-size:12px">${esc(t)}</span>`;
+const lvl=n=>`<span style="white-space:nowrap">${[0,1,2,3].map(i=>`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:${i<n?C.sky:C.line}"></i>`).join('')}</span> <span style="color:${C.mut};font-size:11px">${LV[n]}</span>`;
+const fichaHTML=o=>{
+  const date=new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+  const facts=[['Correo',o.email],['WhatsApp',o.whatsapp],['Ciudad',o.ciudad],['Estudios',o.estudios],['Situación',o.nivelEst],['Horas/semana',o.horas],['Modalidad',o.modalidad],['Horario',fmtList(o.horario)],['Portafolio',o.portafolio],['Redes',o.redes]].filter(f=>f[1]);
+  const bars=Object.entries(SCORE).map(([k,l])=>{const n=avg(o[k]);return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="width:96px;font-size:13px">${l}</span><span style="flex:1;height:10px;border-radius:6px;background:${C.line};overflow:hidden"><b style="display:block;height:100%;width:${n/4*100}%;background:linear-gradient(90deg,${C.sky},${C.blue})"></b></span><span style="width:52px;text-align:right;font-size:13px;font-weight:500">${n.toFixed(1)} / 4</span></div>`}).join('');
+  const secs=S.filter(s=>s.id!=='datos').map(s=>{
+    const body=s.f.map(x=>{const v=o[x.k];
+      if(x.ty==='scale'){const rows=x.o.filter(it=>v[it]!=null);if(!rows.length)return '';
+        return `<div class="av" style="margin-top:10px"><div style="font-size:12px;color:${C.mut};margin-bottom:4px">${esc(x.l)}</div><table style="width:100%;border-collapse:collapse;font-size:12.5px">${rows.map(it=>`<tr><td style="padding:4px 0;border-bottom:1px solid ${C.line}">${esc(it)}</td><td style="padding:4px 0;border-bottom:1px solid ${C.line};text-align:right">${lvl(v[it])}</td></tr>`).join('')}</table></div>`;}
+      const t=[].concat(v??'').filter(Boolean);if(!t.length)return '';
+      if(x.ty==='checks')return `<div class="av" style="margin-top:10px"><div style="font-size:12px;color:${C.mut};margin-bottom:5px">${esc(x.l)}</div>${t.map(chip).join('')}</div>`;
+      if(x.ty==='textarea')return `<div class="av" style="margin-top:10px"><div style="font-size:12px;color:${C.mut};margin-bottom:4px">${esc(x.l)}</div><div style="font-size:13px;line-height:1.5;background:${C.soft};border-left:3px solid ${C.orange};padding:8px 12px;border-radius:0 8px 8px 0;white-space:pre-wrap">${esc(t[0])}</div></div>`;
+      return `<div class="av" style="margin-top:10px;font-size:13px"><span style="color:${C.mut};font-size:12px">${esc(x.l)}:</span> ${esc(t.join(', '))}</div>`;}).join('');
+    return body?`<section style="margin-top:22px"><h3 class="av" style="margin:0;font-size:16px;font-weight:500;color:${C.blue};padding-bottom:6px;border-bottom:2px solid ${C.blue}">${esc(s.t)}</h3>${body}</section>`:'';}).join('');
+  return `<div style="width:794px;background:#fff;color:${C.ink};font:300 13px/1.5 Rubik,Arial,sans-serif">
+   <div style="background:linear-gradient(135deg,${C.blue},${C.navy});color:#fff;padding:30px 44px 26px;position:relative">
+    <div style="display:flex;justify-content:space-between;align-items:center"><img src="logo_white.png" style="width:150px;height:auto"><span style="font-size:12px;color:#A9C8F5">${esc(date)}</span></div>
+    <div style="margin-top:22px;font-size:12px;letter-spacing:.06em;color:${C.orange};font-weight:500">PERFIL DE PASANTE · MARKETING</div>
+    <div style="font-size:30px;font-weight:500;line-height:1.15;margin-top:4px">${esc(o.nombre)}</div>
+    <div style="margin-top:8px;font-size:14px;color:#E3EEFF">${esc(o.areaPrincipal||'')}${o.inglesNivel?' · Inglés '+esc(o.inglesNivel):''}</div>
+   </div>
+   <div style="padding:22px 44px 36px">
+    <div class="av" style="display:grid;grid-template-columns:1.1fr 1fr;gap:22px">
+     <div style="background:${C.soft};border-radius:12px;padding:14px 16px">${facts.map(([k,v])=>`<div style="display:flex;gap:8px;font-size:12.5px;margin:3px 0"><span style="width:86px;flex:none;color:${C.mut}">${k}</span><span style="overflow-wrap:anywhere">${esc(v)}</span></div>`).join('')}</div>
+     <div><div style="font-size:12px;color:${C.mut};margin-bottom:4px">Nivel por área (promedio de 0 a 4)</div>${bars}</div>
+    </div>${secs}
+    <div style="margin-top:28px;padding-top:10px;border-top:1px solid ${C.line};font-size:11px;color:${C.mut};text-align:center">Travelisimo · Pasantía de Marketing · travelisimo.com</div>
+   </div></div>`;};
+const loadPdf=()=>window.html2pdf?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+const makePdf=async o=>{await loadPdf();
+  const el=document.createElement('div');el.innerHTML=fichaHTML(o);
+  return html2pdf().set({margin:[0,0,24,0],image:{type:'jpeg',quality:.9},html2canvas:{scale:1.6,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy'],avoid:'.av'}}).from(el.firstElementChild).outputPdf('blob');};
+window.tvlPreviewPdf=async o=>URL.createObjectURL(await makePdf(o||collect()));
+
 const showFallback=(o,why)=>{out.innerHTML=`<div class="msg"><strong>${esc(why)}</strong><p style="margin:6px 0 10px">Copia tus respuestas y envíalas por correo o WhatsApp a tu coordinador/a de Travelisimo.</p><button class="btn" type="button" id="cpy">Copiar respuestas</button> <span id="cpyMsg"></span><pre></pre></div>`;
   out.querySelector('pre').textContent=toText(o);
   $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(toText(o));$('cpyMsg').textContent='Copiado ✓'}catch(e){$('cpyMsg').textContent='Selecciona el texto de abajo y cópialo.'}};};
@@ -248,13 +296,19 @@ form.addEventListener('submit',async e=>{e.preventDefault();
   for(const s of S)for(const x of s.f)if(x.req&&!filled(x,o))miss.push(form.querySelector(`[data-k="${x.k}"]`));
   if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email))miss.push(form.querySelector('[data-k="email"]'));
   if(miss.length){miss.forEach(m=>m.classList.add('err'));miss[0].scrollIntoView({behavior:'smooth',block:'center'});out.innerHTML=`<div class="msg">Faltan ${miss.length} campo(s) obligatorio(s), marcados en naranja.</div>`;return;}
-  const btn=$('sendBtn');btn.disabled=true;btn.textContent='Enviando…';
+  const btn=$('sendBtn');btn.disabled=true;btn.textContent='Preparando tu perfil…';
   try{
     if(!ENDPOINT)throw new Error('noend');
     if(form.elements.website.value)throw new Error('spam');
-    const body={_subject:`Solicitud pasantía marketing: ${o.nombre} (${o.areaPrincipal})`,_cc:CC,_replyto:o.email,_template:'table',_captcha:'false'};
-    for(const [k,v] of toFields(o))body[k]=v||'—';
-    const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
+    let pdf=null;try{pdf=await makePdf(o)}catch(err){pdf=null}
+    btn.textContent='Enviando…';
+    const fd=new FormData();
+    fd.append('_subject',`Nueva solicitud de pasantía: ${o.nombre} · ${o.areaPrincipal}`);
+    fd.append('_cc',CC);fd.append('_replyto',o.email);fd.append('_template','box');fd.append('_captcha','false');
+    for(const [k,v] of Object.entries(summary(o,!!pdf)))fd.append(k,v);
+    if(pdf)fd.append('attachment',pdf,`Perfil pasante - ${o.nombre.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'Travelisimo'}.pdf`);
+    else for(const [k,v] of toFields(o))fd.append(k,v||'—');
+    const res=await fetch(ENDPOINT,{method:'POST',headers:{Accept:'application/json'},body:fd});
     const j=await res.json().catch(()=>({}));
     if(!res.ok||String(j.success)!=='true')throw new Error('send');
     out.innerHTML=`<div class="msg"><strong>¡Recibido, ${esc(o.nombre.split(' ')[0])}!</strong><p style="margin:6px 0 0">Gracias por completar tu perfil. El equipo de Travelisimo lo revisará y te contactará por WhatsApp o correo.</p></div>`;
