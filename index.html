@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasantía de Marketing Travelisimo</title>
+<meta name="description" content="Formulario de perfil para la Pasantía de Marketing de Travelisimo: diseño, contenido, copywriting, inglés y marketing digital.">
+<meta property="og:title" content="Pasantía de Marketing Travelisimo">
+<meta property="og:description" content="Cuéntanos quién eres: completa tu perfil para la pasantía de marketing de Travelisimo.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, professional: Travelisimo welcoming its marketing interns.
+   IDEA: a travel itinerary: each section is a stop on the route across Guatemala and El Salvador.
+   PICTURE: the form itself in one calm column, under a brand band with volcanoes and the white logo.
+   COLOUR and TYPE: Travelisimo Brandbook 2026: blue #004CAC dominant, sky #1383FA support, orange #F39719 for action; Rubik 500 / 300.
+   LAYOUT: brand band, sticky route of stops with progress, section cards, send band, admin results view. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000026);--soft:light-dark(#f2f5f9,#0a1440);--ink:light-dark(#0b1a3a,#eaf1ff);--mut:light-dark(#5f717f,#a9c8f5);--blue:light-dark(#004cac,#40a9ff);--sky:#1383fa;--deep:#004cac;--navy:light-dark(#00347a,#000026);--orange:#f39719;--line:light-dark(#e3e8ef,#1d2c66);--sel:light-dark(#e3eeff,#132a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Rubik,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+b,strong,label,.lb{font-weight:500}
+h1,h2,h3,h4{font-family:Rubik,"Segoe UI",sans-serif;font-weight:500;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:780px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:linear-gradient(160deg,var(--deep) 0%,var(--navy) 100%);color:#fff;position:relative;overflow:hidden;padding-bottom:clamp(40px,6vw,80px)}
+.hero .logo{width:clamp(150px,22vw,200px);height:auto;display:block;margin-bottom:clamp(22px,3vw,34px)}
+.hero h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.5px;max-width:20ch}
+.hero h1 span{color:var(--orange)}
+.hero p{max-width:58ch;color:#e3eeff;margin:16px 0 0;font-size:17px}
+.hero svg{position:absolute;right:-30px;bottom:0;width:min(520px,70vw);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.meta span{font-size:14px;background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:6px 14px;color:#fff}
+.tabs{display:flex;gap:8px;margin-top:22px}.tabs[hidden]{display:none}
+.tabs button{background:transparent;border:1px solid #a9c8f5;color:#fff;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:#004cac;border-color:#fff;font-weight:500}
+
+.route{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.route .in{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);max-width:900px;margin:0 auto;scrollbar-width:none}
+.route a{flex:none;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);text-decoration:none;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.route a i{width:10px;height:10px;border-radius:50%;border:2px solid var(--blue);display:inline-block}
+.route a.done i{background:var(--orange);border-color:var(--orange)}
+.route a:hover{background:var(--soft);color:var(--ink)}
+.bar{height:3px;background:var(--line)}.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky),var(--orange));transition:width .3s}
+
+#formView .wrap{display:grid;gap:22px}
+.sec{background:var(--soft);border-radius:20px;padding:clamp(20px,3vw,34px);scroll-margin-top:70px;border:1px solid var(--line)}
+.sec h2{font-size:clamp(22px,3vw,28px);display:flex;gap:12px;align-items:center;color:var(--blue)}
+.sec h2 small{flex:none;font:500 13px Rubik,sans-serif;color:#fff;background:var(--deep);border-radius:999px;padding:4px 10px}
+.sec>p{color:var(--mut);margin:8px 0 18px;max-width:62ch}
+.f{margin-top:20px}
+.f>label,.f>.lb{display:block;margin-bottom:6px}
+.f .hint{display:block;font-weight:300;font-size:14px;color:var(--mut)}
+.req{color:var(--orange)}
+input[type=text],input[type=email],input[type=tel],input[type=url],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:300}
+input:focus,select:focus,textarea:focus{border-color:var(--sky);outline:2px solid #1383fa40}
+textarea{min-height:110px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:8px;padding:9px 14px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:15px;font-weight:400}
+.chips input{accent-color:var(--deep);width:18px;height:18px;margin:0}
+.chips label:has(input:checked){border-color:var(--blue);background:var(--sel)}
+.scale{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.scale .hd,.scale .row{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(5,minmax(0,1fr));align-items:center}
+.scale .hd{font-size:12px;color:var(--mut);text-align:center;padding:8px 6px;border-bottom:1px solid var(--line);background:var(--soft)}
+.scale .row{padding:6px;border-top:1px solid var(--line)}.scale .hd+.row{border-top:0}
+.scale .row>span{padding:0 6px;font-size:15px;font-weight:400}
+.scale .row label{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer}
+.scale .row input{width:20px;height:20px;accent-color:var(--deep);margin:0}
+.scale .row label span{display:none}
+@media(max-width:600px){.scale .hd{display:none}.scale .row{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:10px}.scale .row>span{grid-column:1/-1;padding:0 0 6px;font-weight:500}
+.scale .row label{flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:8px}.scale .row label span{display:block;font-size:11px;color:var(--mut)}.scale .row label:has(input:checked){border-color:var(--blue);background:var(--sel)}}
+.count{font-size:13px;color:var(--mut);text-align:right;margin-top:4px}
+.send{background:linear-gradient(160deg,var(--deep),var(--navy));color:#fff;border-radius:20px;padding:clamp(20px,3vw,34px)}
+.send p{color:#e3eeff;margin:8px 0 18px}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:999px;padding:12px 28px;min-height:48px;font-weight:500;cursor:pointer;box-shadow:0 6px 18px #f3971940}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;border:1px solid currentColor;color:inherit;box-shadow:none}
+.msg{margin-top:16px;padding:14px 16px;border-radius:12px;background:#ffffff1f}
+.msg pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:#00002680;padding:10px;border-radius:8px;font-size:13px}
+.err{outline:2px solid var(--orange);outline-offset:4px;border-radius:10px}
+.sample{font-size:13px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 40px}
+footer a{color:var(--blue)}
+
+#resView{display:none}
+.rs{display:grid;gap:14px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--soft)}
+.card h3{font-size:20px;color:var(--blue)}
+.card h4{margin:14px 0 6px;font-size:15px}
+.card .sub{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.meter .t{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.meter .t b{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--deep));border-radius:6px}
+.meter .v{text-align:right;font-variant-numeric:tabular-nums}
+.card details{margin-top:10px}.card summary{cursor:pointer;font-weight:500;color:var(--blue);min-height:32px}
+.card dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:6px 14px;font-size:14px}
+.card dt{color:var(--mut)}.card dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.card dl{grid-template-columns:minmax(0,1fr)}.card dd{margin-bottom:8px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 8px}
+.tools select{width:auto}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <svg viewBox="0 0 520 240" aria-hidden="true">
+    <defs><linearGradient id="v1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1383fa"/><stop offset="1" stop-color="#004cac"/></linearGradient>
+    <linearGradient id="v2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40a9ff" stop-opacity=".55"/><stop offset="1" stop-color="#00347a" stop-opacity=".2"/></linearGradient></defs>
+    <circle cx="420" cy="58" r="30" fill="#f39719"/>
+    <circle cx="420" cy="58" r="46" fill="#f39719" opacity=".15"/>
+    <path d="M60 240 L210 70 Q222 57 234 70 L330 178 L390 120 Q402 108 414 120 L520 240Z" fill="url(#v1)" opacity=".9"/>
+    <path d="M210 70 Q222 57 234 70 L256 96 Q232 86 206 100Z" fill="#ffffff" opacity=".85"/>
+    <path d="M222 50 q8 -14 0 -28 q14 10 6 26" fill="none" stroke="#e3eeff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <path d="M0 240 L250 150 Q268 144 286 150 L520 240Z" fill="url(#v2)"/>
+    <path d="M0 232 Q130 214 260 228 T520 226 L520 240 L0 240Z" fill="#000026" opacity=".35"/>
+  </svg>
+  <div class="wrap">
+    <img class="logo" src="logo_white.png" alt="Travelisimo" width="900" height="181">
+    <h1>Pasantía de Marketing: <span>cuéntanos quién eres</span></h1>
+    <p>Este formulario nos ayuda a conocer tus fortalezas en diseño, creación de contenido, copywriting, inglés y marketing digital, para asignarte proyectos que te hagan crecer durante los 3 meses. No hay respuestas incorrectas: sé honesto/a con tus niveles.</p>
+    <div class="meta"><span>15–20 minutos</span><span>9 secciones</span><span>Tu avance se guarda en este navegador</span></div>
+  </div>
+</header>
+
+<nav class="route" id="routeNav" aria-label="Secciones"><div class="in" id="route"></div><div class="bar"><b id="prog"></b></div></nav>
+
+<main id="formView" class="band"><form id="form" class="wrap" novalidate></form></main>
+
+<footer>Travelisimo conecta viajeros internacionales con experiencias auténticas en Guatemala y El Salvador · <a href="https://travelisimo.com">travelisimo.com</a></footer>
+
+<script>
+{
+// URL de la aplicación web de Google Apps Script que guarda cada solicitud en el Google Sheet.
+const ENDPOINT='';
+const LV=['No lo manejo','Básico','Intermedio','Avanzado','Experto'];
+const S=[
+ {id:'datos',t:'Datos personales',d:'Lo básico para contactarte y organizar el equipo.',f:[
+  {k:'nombre',l:'Nombre completo',ty:'text',req:1},
+  {k:'email',l:'Correo electrónico',ty:'email',req:1},
+  {k:'whatsapp',l:'WhatsApp',ty:'tel',ph:'+503 7000 0000',req:1},
+  {k:'ciudad',l:'Ciudad y país donde vives',ty:'text',req:1},
+  {k:'estudios',l:'Universidad y carrera',ty:'text',req:1},
+  {k:'nivelEst',l:'Situación académica',ty:'select',o:['Estudiante (primeros años)','Estudiante (últimos años)','Egresado/a','Graduado/a','Otro']},
+  {k:'horas',l:'Horas disponibles por semana',ty:'select',o:['Menos de 10','10–20','20–30','30–40'],req:1},
+  {k:'modalidad',l:'Modalidad preferida',ty:'select',o:['Remoto','Presencial','Híbrido','Me adapto']},
+  {k:'horario',l:'¿En qué horario puedes trabajar?',ty:'checks',o:['Mañanas','Tardes','Noches','Fines de semana']},
+  {k:'portafolio',l:'Link a portafolio o trabajos',ty:'url',h:'Behance, Drive, Canva, web personal… lo que tengas',ph:'https://'},
+  {k:'redes',l:'Tus redes (Instagram, TikTok, LinkedIn)',ty:'text',h:'Usuario o link. Nos ayuda a ver tu estilo.'}]},
+ {id:'intereses',t:'Áreas de interés',d:'¿Qué te emociona hacer? Elige tu área principal y las que te gustaría explorar.',f:[
+  {k:'areaPrincipal',l:'Tu área principal',ty:'radio',req:1,o:['Diseño gráfico','Video y edición','Fotografía','Copywriting','Community management','SEO y blogs','Publicidad pagada (Ads)','Estrategia y análisis','Influencers / UGC']},
+  {k:'areasExtra',l:'Otras áreas que te gustaría aprender',ty:'checks',o:['Diseño gráfico','Video y edición','Fotografía','Copywriting','Community management','SEO y blogs','Publicidad pagada (Ads)','Estrategia y análisis','Influencers / UGC','Email marketing','IA para marketing']}]},
+ {id:'diseno',t:'Diseño',d:'Marca tu nivel real con cada herramienta.',f:[
+  {k:'diseno',l:'Herramientas de diseño',ty:'scale',o:['Canva','Photoshop','Illustrator','Figma','Lightroom','InDesign','After Effects / motion']},
+  {k:'piezas',l:'Piezas que ya has diseñado',ty:'checks',o:['Posts y carruseles','Stories','Banners web','Flyers / afiches','Logos e identidad','Presentaciones','Infografías','Thumbnails YouTube','Anuncios (Ads)','Menús o catálogos']},
+  {k:'estilo',l:'Describe tu estilo visual en 2–3 líneas',ty:'textarea',max:300}]},
+ {id:'contenido',t:'Creación de contenido',d:'Video, foto y redes: lo que más mueve a los viajeros.',f:[
+  {k:'contenido',l:'Habilidades de contenido',ty:'scale',o:['Grabar video con celular','Editar video vertical (Reels/TikTok)','Edición en CapCut','Premiere / DaVinci / Final Cut','Fotografía','Hablar frente a cámara','Guiones para video','Tendencias y audios virales']},
+  {k:'formatos',l:'Formatos que has producido',ty:'checks',o:['Reels','TikToks','YouTube Shorts','Videos largos YouTube','Carruseles','Stories','UGC para marcas','Vlogs de viaje','Fotografía de producto / hotel','Contenido con drone']},
+  {k:'camara',l:'¿Te sientes cómodo/a apareciendo en cámara?',ty:'radio',o:['Sí, me encanta','Sí, con algo de práctica','Prefiero estar detrás de cámara']},
+  {k:'equipo',l:'Equipo propio que tienes',ty:'checks',h:'Para planificar producciones',o:['Celular con buena cámara','Cámara (DSLR/mirrorless)','Micrófono','Gimbal / estabilizador','Drone','Tripié / aro de luz','Laptop para editar']},
+  {k:'celular',l:'Modelo de tu celular',ty:'text',ph:'Ej. iPhone 13, Samsung S23'}]},
+ {id:'copy',t:'Copywriting',d:'Escribir para vender experiencias: captions, blogs, descripciones.',f:[
+  {k:'copy',l:'Tipos de escritura',ty:'scale',o:['Captions para redes','Descripciones de tours / hoteles','Artículos de blog SEO','Emails de marketing','Guiones de video','Textos para anuncios','Corrección y ortografía']},
+  {k:'capEN',l:'Mini reto 1: en inglés',ty:'textarea',max:300,req:1,h:'Escribe un caption de Instagram para un tour al volcán Acatenango (Guatemala) dirigido a viajeros de EE. UU. Máx. 300 caracteres.'},
+  {k:'capES',l:'Mini reto 2: en español',ty:'textarea',max:300,req:1,h:'Escribe un caption para un fin de semana de surf en El Tunco (El Salvador). Máx. 300 caracteres.'}]},
+ {id:'ingles',t:'Inglés y otros idiomas',d:'Nuestros viajeros son norteamericanos y europeos, así que el inglés es clave.',f:[
+  {k:'inglesNivel',l:'Nivel general de inglés',ty:'select',req:1,o:['Básico (A1–A2)','Intermedio (B1)','Intermedio alto (B2)','Avanzado (C1)','Nativo / bilingüe (C2)']},
+  {k:'ingles',l:'Habilidades en inglés',ty:'scale',o:['Lectura','Escritura','Conversación','Grabar video hablando en inglés','Atender clientes por chat / email']},
+  {k:'certificacion',l:'Certificación de inglés (si tienes)',ty:'text',ph:'TOEFL, IELTS, Cambridge, colegio bilingüe…'},
+  {k:'otrosIdiomas',l:'Otros idiomas',ty:'text',ph:'Francés básico, alemán…'}]},
+ {id:'mkt',t:'Marketing digital y herramientas',d:'Lo que ya conoces del lado estratégico y técnico.',f:[
+  {k:'mkt',l:'Herramientas y conocimientos',ty:'scale',o:['Meta Business Suite','Meta Ads','Google Ads','Google Analytics','SEO básico','WordPress','Email marketing (Mailchimp, Brevo)','Programar posts (Later, Metricool)','IA (ChatGPT, Claude, Midjourney)','Notion / Trello / Asana','Excel / Google Sheets']},
+  {k:'resultado',l:'Un proyecto o resultado del que estés orgulloso/a',ty:'textarea',max:500,h:'Cuenta qué hiciste y qué logró (seguidores, ventas, alcance, una nota…)'}]},
+ {id:'turismo',t:'Turismo y región',d:'Conocer Guatemala y El Salvador hace el contenido más auténtico.',f:[
+  {k:'destinos',l:'Destinos que conoces bien',ty:'checks',o:['Antigua Guatemala','Lago de Atitlán','Volcán Acatenango','Tikal / Petén','Semuc Champey','Río Dulce / Livingston','El Tunco / Surf City','Ruta de las Flores','Suchitoto','Lago de Coatepeque','Santa Ana / Cerro Verde','San Salvador']},
+  {k:'viajar',l:'¿Puedes viajar a producciones de contenido?',ty:'radio',o:['Sí, sin problema','Solo fines de semana','Solo cerca de mi ciudad','No por ahora']},
+  {k:'vehiculo',l:'¿Tienes vehículo propio?',ty:'radio',o:['Sí','No']},
+  {k:'cuentas',l:'3 cuentas de viajes o marcas que admiras',ty:'text',ph:'@cuenta1, @cuenta2, @cuenta3'}]},
+ {id:'motivacion',t:'Motivación y objetivos',d:'Lo último: queremos saber qué esperas de esta experiencia.',f:[
+  {k:'porque',l:'¿Por qué quieres hacer esta pasantía en Travelisimo?',ty:'textarea',max:600,req:1},
+  {k:'aprender',l:'¿Qué te gustaría aprender o lograr en estos 3 meses?',ty:'textarea',max:600},
+  {k:'idea',l:'Una idea de contenido que harías para Travelisimo',ty:'textarea',max:500,h:'Formato, destino, gancho. ¡Sorpréndenos!'},
+  {k:'extra',l:'¿Algo más que debamos saber?',ty:'textarea',max:500}]}
+];
+const SCORE={diseno:'Diseño',contenido:'Contenido',copy:'Copy',ingles:'Inglés',mkt:'Mkt digital'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const form=$('form');
+const fieldHTML=x=>{
+  const id='f_'+x.k,r=x.req?'&nbsp;<span class="req">*</span>':'',h=x.h?`<span class="hint">${esc(x.h)}</span>`:'';
+  if(x.ty==='scale')return `<div class="f" data-k="${x.k}"><span class="lb">${esc(x.l)}${r}</span><div class="scale"><div class="hd"><span></span>${LV.map(l=>`<span>${l}</span>`).join('')}</div>${x.o.map((it,i)=>`<div class="row"><span>${esc(it)}</span>${LV.map((l,v)=>`<label title="${l}"><input type="radio" name="${x.k}__${i}" value="${v}" aria-label="${esc(it)}: ${l}"><span>${v}</span></label>`).join('')}</div>`).join('')}</div></div>`;
+  if(x.ty==='checks'||x.ty==='radio')return `<div class="f" data-k="${x.k}"><span class="lb">${esc(x.l)}${r}${h}</span><div class="chips">${x.o.map(o=>`<label><input type="${x.ty==='radio'?'radio':'checkbox'}" name="${x.k}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div></div>`;
+  if(x.ty==='select')return `<div class="f" data-k="${x.k}"><label for="${id}">${esc(x.l)}${r}${h}</label><select id="${id}" name="${x.k}"><option value="">Selecciona…</option>${x.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>`;
+  if(x.ty==='textarea')return `<div class="f" data-k="${x.k}"><label for="${id}">${esc(x.l)}${r}${h}</label><textarea id="${id}" name="${x.k}" maxlength="${x.max||1000}"></textarea><div class="count" data-c="${x.k}">0 / ${x.max||1000}</div></div>`;
+  return `<div class="f" data-k="${x.k}"><label for="${id}">${esc(x.l)}${r}${h}</label><input id="${id}" name="${x.k}" type="${x.ty}" ${x.ph?`placeholder="${esc(x.ph)}"`:''}></div>`;
+};
+form.innerHTML=S.map((s,i)=>{
+  const small=s.f.filter(x=>['text','email','tel','select','url'].includes(x.ty));
+  const body=s.id==='datos'?`<div class="grid2">${small.map(fieldHTML).join('')}</div>${s.f.filter(x=>!small.includes(x)).map(fieldHTML).join('')}`:s.f.map(fieldHTML).join('');
+  return `<section class="sec" id="${s.id}"><h2><small>${i+1}/${S.length}</small>${esc(s.t)}</h2><p>${esc(s.d)}</p>${body}</section>`;
+}).join('')+`<section class="send"><h2 style="font-size:26px">¿Listo/a para enviar?</h2><p>Revisa tus respuestas. Puedes volver a enviar si quieres corregir algo: se guarda la versión más reciente.</p><div style="position:absolute;left:-9999px" aria-hidden="true"><label>Sitio web <input name="website" tabindex="-1" autocomplete="off"></label></div><button class="btn" type="submit" id="sendBtn">Enviar mi perfil</button><div id="out"></div></section>`;
+$('route').innerHTML=S.map((s,i)=>`<a href="#${s.id}" data-s="${s.id}"><i></i>${i+1}. ${esc(s.t)}</a>`).join('');
+
+const collect=()=>{const fd=new FormData(form),o={};
+  for(const s of S)for(const x of s.f){
+    if(x.ty==='scale'){o[x.k]={};x.o.forEach((it,i)=>{const v=fd.get(x.k+'__'+i);if(v!==null)o[x.k][it]=+v});}
+    else if(x.ty==='checks')o[x.k]=fd.getAll(x.k);
+    else o[x.k]=(fd.get(x.k)||'').trim();}
+  return o;};
+const fill=o=>{for(const s of S)for(const x of s.f){const v=o[x.k];if(v==null)continue;
+  if(x.ty==='scale')x.o.forEach((it,i)=>{if(v[it]!=null){const el=form.querySelector(`input[name="${x.k}__${i}"][value="${+v[it]}"]`);if(el)el.checked=true}});
+  else if(x.ty==='checks'||x.ty==='radio')form.querySelectorAll(`input[name="${x.k}"]`).forEach(el=>el.checked=[].concat(v).includes(el.value));
+  else{const el=form.elements[x.k];if(el)el.value=v}}};
+const filled=(x,o)=>x.ty==='scale'?Object.keys(o[x.k]).length>0:x.ty==='checks'?o[x.k].length>0:!!o[x.k];
+const update=()=>{const o=collect();let tot=0,done=0;
+  for(const s of S){const d=s.f.filter(x=>filled(x,o)).length;tot+=s.f.length;done+=d;document.querySelector(`a[data-s="${s.id}"]`).classList.toggle('done',d>=Math.ceil(s.f.length*.6));}
+  $('prog').style.width=(done/tot*100)+'%';
+  form.querySelectorAll('textarea').forEach(t=>{const c=form.querySelector(`[data-c="${t.name}"]`);if(c)c.textContent=t.value.length+' / '+t.maxLength});
+  try{localStorage.setItem('tvl-pasantes-draft',JSON.stringify(o))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem('tvl-pasantes-draft')||'null');if(d)fill(d)}catch(e){}
+form.addEventListener('input',update);form.addEventListener('change',update);update();
+
+const avg=m=>{const v=Object.values(m||{});return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+const toText=o=>S.map(s=>`## ${s.t}\n`+s.f.map(x=>{const v=o[x.k];const t=x.ty==='scale'?Object.entries(v||{}).map(([k,n])=>`${k}: ${LV[n]}`).join('; '):[].concat(v??'').join(', ');return `${x.l}: ${t||'—'}`}).join('\n')).join('\n\n');
+const out=$('out');
+// Una columna por pregunta; cada herramienta de las escalas va en su propia columna.
+const toFields=o=>{const r=[];
+  for(const s of S)for(const x of s.f){const v=o[x.k];
+    if(x.ty==='scale')x.o.forEach(it=>r.push([`${s.t}: ${it}`,v[it]!=null?LV[v[it]]:'']));
+    else r.push([x.l,[].concat(v??'').join(', ')]);}
+  Object.entries(SCORE).forEach(([k,l])=>r.splice(2+Object.keys(SCORE).indexOf(k),0,[`Puntaje ${l} (0-4)`,Object.keys(o[k]).length?avg(o[k]).toFixed(1):'']));
+  return r;};
+const showFallback=(o,why)=>{out.innerHTML=`<div class="msg"><strong>${esc(why)}</strong><p style="margin:6px 0 10px">Copia tus respuestas y envíalas por correo o WhatsApp a tu coordinador/a de Travelisimo.</p><button class="btn" type="button" id="cpy">Copiar respuestas</button> <span id="cpyMsg"></span><pre></pre></div>`;
+  out.querySelector('pre').textContent=toText(o);
+  $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText(toText(o));$('cpyMsg').textContent='Copiado ✓'}catch(e){$('cpyMsg').textContent='Selecciona el texto de abajo y cópialo.'}};};
+form.addEventListener('submit',async e=>{e.preventDefault();
+  form.querySelectorAll('.err').forEach(el=>el.classList.remove('err'));
+  const o=collect(),miss=[];
+  for(const s of S)for(const x of s.f)if(x.req&&!filled(x,o))miss.push(form.querySelector(`[data-k="${x.k}"]`));
+  if(o.email&&!/^\S+@\S+\.\S+$/.test(o.email))miss.push(form.querySelector('[data-k="email"]'));
+  if(miss.length){miss.forEach(m=>m.classList.add('err'));miss[0].scrollIntoView({behavior:'smooth',block:'center'});out.innerHTML=`<div class="msg">Faltan ${miss.length} campo(s) obligatorio(s), marcados en naranja.</div>`;return;}
+  const btn=$('sendBtn');btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    if(!ENDPOINT)throw new Error('noend');
+    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({website:form.elements.website.value,fields:toFields(o)})});
+    out.innerHTML=`<div class="msg"><strong>¡Recibido, ${esc(o.nombre.split(' ')[0])}!</strong><p style="margin:6px 0 0">Gracias por completar tu perfil. El equipo de Travelisimo lo revisará y te contactará por WhatsApp o correo.</p></div>`;
+    try{localStorage.removeItem('tvl-pasantes-draft')}catch(e){}
+    btn.textContent='Enviado ✓';return;
+  }catch(err){showFallback(o,err.message==='noend'?'El formulario todavía no está conectado al registro de solicitudes.':'No pudimos enviar tu perfil. Revisa tu conexión e inténtalo de nuevo.');}
+  btn.disabled=false;btn.textContent='Enviar de nuevo';});
+}
+</script>
+</body>
+</html>
