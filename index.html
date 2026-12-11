@@ -138,9 +138,8 @@ footer a{color:var(--blue)}
 
 <script>
 {
-// Cada solicitud se envía por correo con FormSubmit (formsubmit.co) al destinatario principal, con copia (CC).
-const ENDPOINT='https://formsubmit.co/ajax/denis@travelisimo.com';
-const CC='hernan@travelisimo.com';
+// URL de la aplicación web de Google Apps Script (termina en /exec) que envía cada solicitud por correo.
+const ENDPOINT='';
 const LV=['No lo manejo','Básico','Intermedio','Avanzado','Experto'];
 const S=[
  {id:'datos',t:'Datos personales',d:'Lo básico para contactarte y organizar el equipo.',f:[
@@ -239,16 +238,18 @@ const toFields=o=>{const r=[];
     if(x.ty==='scale')x.o.forEach(it=>r.push([`${s.t}: ${it}`,v[it]!=null?LV[v[it]]:'']));
     else r.push([x.l,fmtList(v)]);}
   return r;};
-const dots=n=>'●'.repeat(Math.round(n))+'○'.repeat(4-Math.round(n));
-// Resumen corto y ordenado para el cuerpo del correo.
-const summary=(o,pdf)=>{const r={
-  'Nombre':o.nombre,'Correo':o.email,'WhatsApp':o.whatsapp,'Ciudad':o.ciudad,'Universidad y carrera':o.estudios,
-  'Situación académica':o.nivelEst,'Disponibilidad':[o.horas&&o.horas+' h/semana',o.modalidad,fmtList(o.horario)].filter(Boolean).join(' · '),
-  'Área principal':o.areaPrincipal,'Nivel de inglés':o.inglesNivel};
-  for(const [k,l] of Object.entries(SCORE)){const n=avg(o[k]);r[`Nivel ${l}`]=Object.keys(o[k]).length?`${dots(n)}  ${n.toFixed(1)} / 4`:'Sin marcar';}
-  if(o.portafolio)r['Portafolio']=o.portafolio;if(o.redes)r['Redes']=o.redes;
-  r['Perfil completo']=pdf?'Ver la ficha en PDF adjunta 📎':'Ver detalle abajo';
-  for(const k in r)r[k]=r[k]||'—';return r;};
+// Datos que el Apps Script usa para armar el correo con diseño de marca.
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+const payload=async(o,pdf)=>({
+  website:form.elements.website.value,nombre:o.nombre,email:o.email,area:o.areaPrincipal,ingles:o.inglesNivel,
+  wa:(o.whatsapp||'').replace(/\D/g,''),
+  facts:[['Correo',o.email],['WhatsApp',o.whatsapp],['Ciudad',o.ciudad],['Estudios',o.estudios],['Situación académica',o.nivelEst],
+    ['Disponibilidad',[o.horas&&o.horas+' h/semana',o.modalidad,fmtList(o.horario)].filter(Boolean).join(' · ')],['Portafolio',o.portafolio],['Redes',o.redes]],
+  scores:Object.entries(SCORE).map(([k,l])=>[l,+avg(o[k]).toFixed(2),Object.keys(o[k]).length>0]),
+  chips:[...(o.areasExtra||[]),...(o.formatos||[])],
+  quotes:[['Mini reto en inglés',o.capEN],['Mini reto en español',o.capES],['¿Por qué Travelisimo?',o.porque],['Idea de contenido',o.idea]],
+  full:pdf?'':toText(o),
+  pdf:pdf?await b64(pdf):'',pdfName:`Perfil pasante - ${o.nombre.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'Travelisimo'}.pdf`});
 
 // Ficha PDF con la marca Travelisimo.
 const C={blue:'#004CAC',navy:'#00347A',sky:'#1383FA',orange:'#F39719',ink:'#0B1A3A',mut:'#5F717F',line:'#E3E8EF',soft:'#F2F5F9'};
@@ -302,15 +303,8 @@ form.addEventListener('submit',async e=>{e.preventDefault();
     if(form.elements.website.value)throw new Error('spam');
     let pdf=null;try{pdf=await makePdf(o)}catch(err){pdf=null}
     btn.textContent='Enviando…';
-    const fd=new FormData();
-    fd.append('_subject',`Nueva solicitud de pasantía: ${o.nombre} · ${o.areaPrincipal}`);
-    fd.append('_cc',CC);fd.append('_replyto',o.email);fd.append('_template','box');fd.append('_captcha','false');
-    for(const [k,v] of Object.entries(summary(o,!!pdf)))fd.append(k,v);
-    if(pdf)fd.append('attachment',pdf,`Perfil pasante - ${o.nombre.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'Travelisimo'}.pdf`);
-    else for(const [k,v] of toFields(o))fd.append(k,v||'—');
-    const res=await fetch(ENDPOINT,{method:'POST',headers:{Accept:'application/json'},body:fd});
-    const j=await res.json().catch(()=>({}));
-    if(!res.ok||String(j.success)!=='true')throw new Error('send');
+    // Apps Script no permite leer la respuesta desde otro sitio (no-cors): si la red no falla, se considera enviado.
+    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(await payload(o,pdf))});
     out.innerHTML=`<div class="msg"><strong>¡Recibido, ${esc(o.nombre.split(' ')[0])}!</strong><p style="margin:6px 0 0">Gracias por completar tu perfil. El equipo de Travelisimo lo revisará y te contactará por WhatsApp o correo.</p></div>`;
     try{localStorage.removeItem('tvl-pasantes-draft')}catch(e){}
     btn.textContent='Enviado ✓';return;
