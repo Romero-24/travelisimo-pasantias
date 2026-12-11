@@ -138,8 +138,9 @@ footer a{color:var(--blue)}
 
 <script>
 {
-// URL de la aplicación web de Google Apps Script que guarda cada solicitud en el Google Sheet.
-const ENDPOINT='';
+// Cada solicitud se envía por correo con FormSubmit (formsubmit.co) al destinatario principal, con copia (CC).
+const ENDPOINT='https://formsubmit.co/ajax/denis@travelisimo.com';
+const CC='hernan@travelisimo.com';
 const LV=['No lo manejo','Básico','Intermedio','Avanzado','Experto'];
 const S=[
  {id:'datos',t:'Datos personales',d:'Lo básico para contactarte y organizar el equipo.',f:[
@@ -206,7 +207,7 @@ form.innerHTML=S.map((s,i)=>{
   const small=s.f.filter(x=>['text','email','tel','select','url'].includes(x.ty));
   const body=s.id==='datos'?`<div class="grid2">${small.map(fieldHTML).join('')}</div>${s.f.filter(x=>!small.includes(x)).map(fieldHTML).join('')}`:s.f.map(fieldHTML).join('');
   return `<section class="sec" id="${s.id}"><h2><small>${i+1}/${S.length}</small>${esc(s.t)}</h2><p>${esc(s.d)}</p>${body}</section>`;
-}).join('')+`<section class="send"><h2 style="font-size:26px">¿Listo/a para enviar?</h2><p>Revisa tus respuestas. Puedes volver a enviar si quieres corregir algo: se guarda la versión más reciente.</p><div style="position:absolute;left:-9999px" aria-hidden="true"><label>Sitio web <input name="website" tabindex="-1" autocomplete="off"></label></div><button class="btn" type="submit" id="sendBtn">Enviar mi perfil</button><div id="out"></div></section>`;
+}).join('')+`<section class="send"><h2 style="font-size:26px">¿Listo/a para enviar?</h2><p>Revisa tus respuestas. Al enviarlo, tu perfil llega directo al equipo de marketing de Travelisimo.</p><div style="position:absolute;left:-9999px" aria-hidden="true"><label>Sitio web <input name="website" tabindex="-1" autocomplete="off"></label></div><button class="btn" type="submit" id="sendBtn">Enviar mi perfil</button><div id="out"></div></section>`;
 $('route').innerHTML=S.map((s,i)=>`<a href="#${s.id}" data-s="${s.id}"><i></i>${i+1}. ${esc(s.t)}</a>`).join('');
 
 const collect=()=>{const fd=new FormData(form),o={};
@@ -250,7 +251,12 @@ form.addEventListener('submit',async e=>{e.preventDefault();
   const btn=$('sendBtn');btn.disabled=true;btn.textContent='Enviando…';
   try{
     if(!ENDPOINT)throw new Error('noend');
-    await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({website:form.elements.website.value,fields:toFields(o)})});
+    if(form.elements.website.value)throw new Error('spam');
+    const body={_subject:`Solicitud pasantía marketing: ${o.nombre} (${o.areaPrincipal})`,_cc:CC,_replyto:o.email,_template:'table',_captcha:'false'};
+    for(const [k,v] of toFields(o))body[k]=v||'—';
+    const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok||String(j.success)!=='true')throw new Error('send');
     out.innerHTML=`<div class="msg"><strong>¡Recibido, ${esc(o.nombre.split(' ')[0])}!</strong><p style="margin:6px 0 0">Gracias por completar tu perfil. El equipo de Travelisimo lo revisará y te contactará por WhatsApp o correo.</p></div>`;
     try{localStorage.removeItem('tvl-pasantes-draft')}catch(e){}
     btn.textContent='Enviado ✓';return;
