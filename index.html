@@ -248,7 +248,7 @@ const payload=async(o,pdf)=>({
   scores:Object.entries(SCORE).map(([k,l])=>[l,+avg(o[k]).toFixed(2),Object.keys(o[k]).length>0]),
   chips:[...(o.areasExtra||[]),...(o.formatos||[])],
   quotes:[['Mini reto en inglés',o.capEN],['Mini reto en español',o.capES],['¿Por qué Travelisimo?',o.porque],['Idea de contenido',o.idea]],
-  full:pdf?'':toText(o),
+  full:toText(o),
   pdf:pdf?await b64(pdf):'',pdfName:`Perfil pasante - ${o.nombre.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'Travelisimo'}.pdf`});
 
 // Ficha PDF con la marca Travelisimo.
@@ -285,7 +285,12 @@ const fichaHTML=o=>{
 const loadPdf=()=>window.html2pdf?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 const makePdf=async o=>{await loadPdf();
   const el=document.createElement('div');el.innerHTML=fichaHTML(o);
-  return html2pdf().set({margin:[26,0,26,0],image:{type:'jpeg',quality:.9},html2canvas:{scale:1.6,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy'],avoid:'.av'}}).from(el.firstElementChild).outputPdf('blob');};
+  // scrollX/scrollY en 0: sin esto, si la persona está al final de la página (junto al botón Enviar) el PDF sale en blanco.
+  const w=html2pdf().set({margin:[26,0,26,0],image:{type:'jpeg',quality:.9},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:900},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy'],avoid:'.av'}}).from(el.firstElementChild).toCanvas();
+  // Control: el encabezado debe salir azul; si sale en blanco, no se adjunta el PDF y el correo lleva todo en texto.
+  const cv=await w.get('canvas');const px=cv.getContext('2d').getImageData(20,20,1,1).data;
+  if(!(px[2]>120&&px[0]<80))throw new Error('pdf-vacio');
+  return w.outputPdf('blob');};
 window.tvlPreviewPdf=async o=>URL.createObjectURL(await makePdf(o||collect()));
 
 const showFallback=(o,why)=>{out.innerHTML=`<div class="msg"><strong>${esc(why)}</strong><p style="margin:6px 0 10px">Copia tus respuestas y envíalas por correo o WhatsApp a tu coordinador/a de Travelisimo.</p><button class="btn" type="button" id="cpy">Copiar respuestas</button> <span id="cpyMsg"></span><pre></pre></div>`;
