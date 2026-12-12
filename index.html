@@ -249,7 +249,7 @@ const payload=async(o,pdf)=>({
   chips:[...(o.areasExtra||[]),...(o.formatos||[])],
   quotes:[['Mini reto en inglés',o.capEN],['Mini reto en español',o.capES],['¿Por qué Travelisimo?',o.porque],['Idea de contenido',o.idea]],
   full:toText(o),
-  pdf:pdf?await b64(pdf):'',pdfName:`Perfil pasante - ${o.nombre.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'Travelisimo'}.pdf`});
+  pdf:pdf?await b64(pdf):'',pdfName:`Perfil pasante - ${o.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').trim()||'Travelisimo'}.pdf`});
 
 // Ficha PDF con la marca Travelisimo.
 const C={blue:'#004CAC',navy:'#00347A',sky:'#1383FA',orange:'#F39719',ink:'#0B1A3A',mut:'#5F717F',line:'#E3E8EF',soft:'#F2F5F9'};
